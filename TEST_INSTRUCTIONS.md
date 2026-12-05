@@ -47,4 +47,4 @@ The client lint script is not currently usable because the repository has no ESL
 
 The current WebRTC configuration has STUN but no TURN server. A failed call on a restrictive network does not prove that the matching/signaling flow is broken; configure TURN before production testing.
 
-Virtual-background segmentation assets are loaded from jsDelivr on first use. Video segmentation and custom background compositing run in the browser; uploaded images are not sent to application storage.
+Virtual-background segmentation assets are copied from the installed MediaPipe package into the Vite public build during `predev` and `prebuild`; deployed clients load them from the same origin. Video segmentation and custom background compositing run in the browser; uploaded images are not sent to application storage.

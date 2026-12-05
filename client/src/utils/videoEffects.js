@@ -1,5 +1,3 @@
-const SEGMENTATION_VERSION = '0.1.1675465747';
-
 const BACKGROUNDS = {
   studio: ['#303946', '#101820'],
   sunset: ['#ed9a76', '#563c68'],
@@ -83,9 +81,10 @@ export const createVideoEffects = async (sourceStream, initialOptions) => {
       segmentationLoad = (async () => {
         const { SelfieSegmentation } = await import('@mediapipe/selfie_segmentation');
         const model = new SelfieSegmentation({
-          locateFile: (file) => (
-            `https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation@${SEGMENTATION_VERSION}/${file}`
-          )
+          locateFile: (file) => new URL(
+            `${import.meta.env.BASE_URL}mediapipe/${file}`,
+            window.location.origin
+          ).toString()
         });
         model.setOptions({ modelSelection: 1 });
         model.onResults(drawResults);
