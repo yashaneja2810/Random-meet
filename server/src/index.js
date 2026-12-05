@@ -26,11 +26,20 @@ dotenv.config();
 const app = express();
 const httpServer = createServer(app);
 
+const normalizeOrigin = (origin) => {
+  try {
+    return new URL(origin).origin;
+  } catch {
+    throw new Error(`Invalid origin in CLIENT_URL: ${origin}`);
+  }
+};
+
 const clientOrigins = new Set(
   (process.env.CLIENT_URL || 'http://localhost:5173')
     .split(',')
     .map((origin) => origin.trim())
     .filter(Boolean)
+    .map(normalizeOrigin)
 );
 
 if (process.env.NODE_ENV !== 'production') {
@@ -107,9 +116,11 @@ const PORT = process.env.PORT || 5000;
 const startServer = async () => {
   try {
     // Test database connection
-    await testConnection();
+    if (!(await testConnection())) {
+      throw new Error('Supabase connection check failed');
+    }
     
-    // Test Redis connection (it auto-connects)
+    await redis.ping();
     console.log('✅ Redis connection check passed');
 
     httpServer.listen(PORT, () => {

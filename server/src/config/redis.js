@@ -4,7 +4,12 @@ import dotenv from 'dotenv';
 dotenv.config();
 
 // Redis client for caching and session management
-const redis = new Redis(process.env.REDIS_URL || 'redis://localhost:6379', {
+const redisUrl = process.env.REDIS_URL || 'redis://localhost:6379';
+if (process.env.NODE_ENV === 'production' && !process.env.REDIS_URL) {
+  throw new Error('REDIS_URL is required in production');
+}
+
+const redis = new Redis(redisUrl, {
   password: process.env.REDIS_PASSWORD || undefined,
   retryStrategy(times) {
     const delay = Math.min(times * 50, 2000);
