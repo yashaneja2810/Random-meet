@@ -147,7 +147,7 @@ const VideoCall = () => {
       setEffectsError('');
     }).catch((effectsFailure) => {
       console.error('Unable to apply video effects:', effectsFailure);
-      setEffectsError('Could not load background effects. Check your internet connection and try again.');
+      setEffectsError('Background effects could not start. Close and reopen Effects, then try again.');
       setBackground(null);
     });
   }, [selectedFilter, brightness, contrast, saturation, background]);

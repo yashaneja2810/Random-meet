@@ -5,6 +5,39 @@ const BACKGROUNDS = {
   soft: ['#d7dce2', '#858e9a']
 };
 
+let segmentationConstructorPromise;
+
+const loadSegmentationConstructor = () => {
+  if (typeof window.SelfieSegmentation === 'function') {
+    return Promise.resolve(window.SelfieSegmentation);
+  }
+  if (segmentationConstructorPromise) return segmentationConstructorPromise;
+
+  segmentationConstructorPromise = new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+    script.src = new URL(
+      `${import.meta.env.BASE_URL}mediapipe/selfie_segmentation.js`,
+      window.location.origin
+    ).toString();
+    script.async = true;
+    script.onload = () => {
+      if (typeof window.SelfieSegmentation === 'function') {
+        resolve(window.SelfieSegmentation);
+      } else {
+        segmentationConstructorPromise = null;
+        reject(new Error('MediaPipe segmentation script loaded without its constructor.'));
+      }
+    };
+    script.onerror = () => {
+      segmentationConstructorPromise = null;
+      reject(new Error('Unable to load the MediaPipe segmentation script.'));
+    };
+    document.head.appendChild(script);
+  });
+
+  return segmentationConstructorPromise;
+};
+
 const drawBackground = (context, background, width, height) => {
   if (background.type === 'image' && background.image?.complete) {
     const image = background.image;
@@ -79,7 +112,7 @@ export const createVideoEffects = async (sourceStream, initialOptions) => {
     if (segmentation) return;
     if (!segmentationLoad) {
       segmentationLoad = (async () => {
-        const { SelfieSegmentation } = await import('@mediapipe/selfie_segmentation');
+        const SelfieSegmentation = await loadSegmentationConstructor();
         const model = new SelfieSegmentation({
           locateFile: (file) => new URL(
             `${import.meta.env.BASE_URL}mediapipe/${file}`,
